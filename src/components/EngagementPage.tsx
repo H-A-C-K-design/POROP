@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
+import { motion } from 'framer-motion';
 import { CheckCircle2, Mail, Send, ShieldCheck } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
-import { useInView } from '../hooks/useInView';
+import {
+  GlitchReveal,
+  RevealBlock,
+  StaggerGroup,
+  StaggerItem,
+  TextReveal,
+} from '../motion/RevealPrimitives';
+import { MOTION_TIMING } from '../motion/revealConfig';
 
 export const EngagementPage: React.FC = () => {
-  const { ref, inView } = useInView<HTMLElement>(0.12);
   const [sent, setSent] = useState(false);
   const [form, setForm] = useState({
     name: '',
@@ -34,7 +41,6 @@ export const EngagementPage: React.FC = () => {
 
   return (
     <section
-      ref={ref}
       id="page-19"
       data-page-num="19"
       className="md:min-h-[85vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28 flex items-center"
@@ -44,40 +50,40 @@ export const EngagementPage: React.FC = () => {
           <div>
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#dc2626]">
               <ShieldCheck className="w-3.5 h-3.5" />
-              <span>PAGE 19 // COLLABORATION MATRIX &amp; INQUIRY</span>
+              <GlitchReveal text="PAGE 19 // COLLABORATION MATRIX & INQUIRY" />
             </div>
-            <div className="overflow-hidden mt-1">
-              <h2
-                className={`font-[Oswald] text-3xl sm:text-4xl font-semibold uppercase tracking-[0.04em] text-white ${
-                  inView ? 'anim-mask-up' : 'anim-paused'
-                }`}
-              >
-                ESTABLISH DIRECT UPLINK
-              </h2>
-            </div>
+            <TextReveal
+              text="ESTABLISH DIRECT UPLINK"
+              mode="char"
+              as="h2"
+              delay={0.08}
+              className="mt-1 font-[Oswald] text-3xl sm:text-4xl font-semibold uppercase tracking-[0.04em] text-white"
+            />
           </div>
-          <span className="border border-white/15 bg-white/[0.03] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-300">
-            OPEN TO COLLABORATIONS
-          </span>
+          <RevealBlock variant="zoom" delay={0.12}>
+            <span className="inline-block border border-white/15 bg-white/[0.03] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-300">
+              OPEN TO COLLABORATIONS
+            </span>
+          </RevealBlock>
           <span
             aria-hidden="true"
-            style={{ animationDelay: '180ms' }}
-            className={`absolute bottom-0 left-0 h-[1.5px] w-40 bg-gradient-to-r from-[#dc2626] to-transparent ${
-              inView ? 'anim-line-x' : 'anim-paused'
-            }`}
+            data-gsap-line-x
+            className="absolute bottom-0 left-0 h-[1.5px] w-44 bg-gradient-to-r from-[#dc2626] to-transparent"
           />
         </div>
 
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Left 4 Scope Cards */}
-          <div className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            {portfolioData.collaborationScopes.map((scope, idx) => (
-              <div
+          <StaggerGroup
+            stagger={MOTION_TIMING.stagger.card}
+            className="lg:col-span-6 grid grid-cols-1 sm:grid-cols-2 gap-4"
+          >
+            {portfolioData.collaborationScopes.map((scope) => (
+              <StaggerItem
                 key={scope.code}
-                style={{ animationDelay: `${90 + idx * 90}ms` }}
-                className={`border border-white/12 bg-white/[0.02] p-5 flex flex-col justify-between ${
-                  inView ? 'anim-fade-up' : 'anim-paused'
-                }`}
+                variant="flip3d"
+                direction="up"
+                className="border border-white/12 bg-white/[0.02] p-5 flex flex-col justify-between"
               >
                 <div>
                   <span className="font-[Oswald] text-xl font-semibold text-[#dc2626]">
@@ -100,16 +106,16 @@ export const EngagementPage: React.FC = () => {
                     </span>
                   ))}
                 </div>
-              </div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGroup>
 
           {/* Right Direct Inquiry Form */}
-          <div
-            style={{ animationDelay: '200ms' }}
-            className={`lg:col-span-6 border border-white/15 bg-[#0e0e12] p-6 sm:p-8 ${
-              inView ? 'anim-fade-right' : 'anim-paused'
-            }`}
+          <RevealBlock
+            variant="blur"
+            direction="left"
+            delay={0.16}
+            className="lg:col-span-6 border border-white/15 bg-[#0e0e12] p-6 sm:p-8"
           >
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#dc2626]">
               <Mail className="w-4 h-4" />
@@ -179,13 +185,15 @@ export const EngagementPage: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap items-center gap-3">
-                <button
+                <motion.button
                   type="submit"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.96 }}
                   className="inline-flex items-center gap-2.5 bg-[#dc2626] px-6 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#b91c1c] transition-colors cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Compose via Email</span>
-                </button>
+                </motion.button>
                 {sent && (
                   <span className="inline-flex items-center gap-1.5 text-xs text-emerald-400">
                     <CheckCircle2 className="w-4 h-4" />
@@ -194,7 +202,7 @@ export const EngagementPage: React.FC = () => {
                 )}
               </div>
             </form>
-          </div>
+          </RevealBlock>
         </div>
       </div>
     </section>

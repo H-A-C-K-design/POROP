@@ -1,13 +1,32 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Globe } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
 import { SparkleIcon } from './SparkleIcon';
 import { useCountUp } from '../hooks/useCountUp';
+import {
+  GlitchReveal,
+  ParticleField,
+  RevealBlock,
+  StaggerGroup,
+  StaggerItem,
+  TextReveal,
+} from '../motion/RevealPrimitives';
+import { MOTION_TIMING } from '../motion/revealConfig';
 
 interface HeroSectionProps {
   onOpenContact: () => void;
   ready?: boolean;
 }
+
+const NAV_LINKS = [
+  { label: 'PROFILE', href: '#page-02' },
+  { label: 'PROJECTS', href: '#page-03' },
+  { label: 'ARSENAL', href: '#page-10' },
+  { label: 'TIMELINE', href: '#page-17' },
+  { label: 'CREDENTIALS', href: '#page-18' },
+  { label: 'CONTACT', href: '#page-20' },
+];
 
 const StatCounter: React.FC<{
   rawValue: string;
@@ -32,30 +51,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 }) => {
   const { person, stats } = portfolioData;
   const [isBlinking, setIsBlinking] = useState(false);
-  const [scrollOffset, setScrollOffset] = useState(0);
   const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
   const stageRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<number[]>([]);
-
-  useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      return;
-    }
-    let rafId = 0;
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = requestAnimationFrame(() => {
-          setScrollOffset(Math.max(0, Math.min(window.scrollY, 800)));
-          rafId = 0;
-        });
-      }
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => {
-      window.removeEventListener('scroll', onScroll);
-      if (rafId) cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   const triggerBlink = (holdMs = 450, closeMs = 160) => {
     setIsBlinking(true);
@@ -114,6 +112,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       'linear-gradient(to bottom, black 80%, rgba(0,0,0,0.48) 92%, transparent 100%)',
   };
 
+  const scrollToSection = (href: string) => {
+    const target = document.querySelector(href);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   return (
     <header
       id="page-01"
@@ -122,32 +125,72 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       onPointerLeave={resetTilt}
       className="relative overflow-hidden border-b border-white/10 bg-[#09090b]"
     >
-      {/* Subtle ambient crimson glow behind portrait */}
+      {/* GPU Particle Constellation & Ambient Crimson Spotlight */}
+      <ParticleField density={34} />
       <div className="pointer-events-none absolute inset-0 hero-crimson-aura" />
 
       <div
         ref={stageRef}
         className="hero-3d-stage relative mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12 pt-[max(1.25rem,env(safe-area-inset-top))]"
       >
-        {/* Top Meta Bar */}
+        {/* Top Meta Bar + Staggered Section Navigation */}
         <div className="relative z-30 flex items-start justify-between gap-3">
-          <div
-            className={`${ready ? 'anim-fade-down' : 'anim-paused'} leading-[1.15] tracking-[0.1em] sm:tracking-[0.14em] text-[9.5px] sm:text-[11px] font-semibold uppercase`}
-            style={{ animationDelay: '40ms' }}
+          <RevealBlock
+            variant="slide"
+            direction="down"
+            delay={0.04}
+            immediate
+            ready={ready}
+            className="leading-[1.15] tracking-[0.1em] sm:tracking-[0.14em] text-[9.5px] sm:text-[11px] font-semibold uppercase"
           >
             <div className="text-[#dc2626]">{person.topLeftTags[0]}</div>
             <div className="text-zinc-200">{person.topLeftTags[1]}</div>
-          </div>
+          </RevealBlock>
 
-          <button
-            type="button"
-            onClick={onOpenContact}
-            style={{ animationDelay: '110ms' }}
-            className={`${ready ? 'anim-fade-down' : 'anim-paused'} group inline-flex items-center gap-2 text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-zinc-200 hover:text-white transition-colors cursor-pointer text-right`}
+          {/* Staggered Desktop Navigation Links */}
+          <StaggerGroup
+            stagger={MOTION_TIMING.stagger.nav}
+            delay={0.12}
+            immediate
+            ready={ready}
+            className="hidden lg:flex items-center gap-6"
           >
-            <span>{person.topRightStatus}</span>
-            <SparkleIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#dc2626] transition-transform duration-300 group-hover:scale-125 group-hover:rotate-45" />
-          </button>
+            {NAV_LINKS.map((link) => (
+              <StaggerItem key={link.href} variant="fade" direction="down">
+                <motion.a
+                  href={link.href}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    scrollToSection(link.href);
+                  }}
+                  whileHover={{ y: -1, color: '#ffffff' }}
+                  whileTap={{ scale: 0.96 }}
+                  className="text-[10.5px] font-semibold uppercase tracking-[0.15em] text-zinc-400 hover:text-white transition-colors"
+                >
+                  {link.label}
+                </motion.a>
+              </StaggerItem>
+            ))}
+          </StaggerGroup>
+
+          <RevealBlock
+            variant="slide"
+            direction="down"
+            delay={0.12}
+            immediate
+            ready={ready}
+          >
+            <motion.button
+              type="button"
+              onClick={onOpenContact}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.96 }}
+              className="group inline-flex items-center gap-2 text-[9.5px] sm:text-[11px] font-semibold uppercase tracking-[0.1em] sm:tracking-[0.14em] text-zinc-200 hover:text-white transition-colors cursor-pointer text-right"
+            >
+              <span>{person.topRightStatus}</span>
+              <SparkleIcon className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0 text-[#dc2626] transition-transform duration-300 group-hover:scale-125 group-hover:rotate-45" />
+            </motion.button>
+          </RevealBlock>
         </div>
 
         {/* Hero 3D Layered Composition */}
@@ -168,9 +211,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Layer 1 (Back 3D Plane: Z = -55px): Tall Vertically Stretched PORTFOLIO Behind Portrait */}
             <div
               aria-hidden="true"
+              data-gsap-hero-backdrop
               className="pointer-events-none relative md:absolute md:inset-x-0 md:top-0 z-10 w-full flex justify-center pt-1 sm:pt-2 overflow-visible"
               style={{
-                transform: `translate3d(0, ${scrollOffset * 0.14}px, -55px) scale(1.04)`,
+                transform: 'translate3d(0, 0, -55px) scale(1.04)',
               }}
             >
               <span
@@ -186,9 +230,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </span>
             </div>
 
-            {/* Layer 1.5 (Mid 3D Plane: Z = -24px): Subtle 3D Tilted Orbital Studio Rim Ring Behind Shoulders */}
+            {/* Layer 1.5 (Mid 3D Plane: Z = -24px): Subtle 3D Tilted Orbital Studio Rim Ring */}
             <div
               aria-hidden="true"
+              data-gsap-hero-ring
               className="pointer-events-none hidden sm:block absolute left-1/2 top-[56%] w-[380px] md:w-[460px] lg:w-[560px] h-[380px] md:h-[460px] lg:h-[560px] rounded-full border border-[#dc2626]/22 shadow-[0_0_65px_rgba(220,38,38,0.18)]"
               style={{
                 transform: 'translate3d(-50%, -50%, -24px) rotateX(68deg)',
@@ -197,9 +242,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Layer 2 (Front 3D Plane: Z = +55px): Cutout Portrait Standing In Front of Stretched PORTFOLIO */}
             <div
+              data-gsap-hero-portrait
               className="relative z-20 flex justify-center -mt-[12vw] sm:-mt-[13vw] md:mt-auto pointer-events-none"
               style={{
-                transform: `translate3d(0, ${scrollOffset * 0.04}px, 55px)`,
+                transform: 'translate3d(0, 0, 55px)',
               }}
             >
               <div
@@ -255,71 +301,86 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           <div className="relative z-30 pb-9 sm:pb-12 pt-2 md:pt-0 md:mt-auto grid grid-cols-1 md:grid-cols-12 items-end gap-7 md:gap-4 pointer-events-none">
             {/* Left Info Block (Columns 1-4 on Desktop/Tablet) */}
             <div className="md:col-span-4 md:order-1 pointer-events-auto">
-              <p
-                className={`${ready ? 'anim-wipe-right' : 'anim-paused'} font-[Alex_Brush] text-3xl sm:text-[34px] lg:text-[38px] text-zinc-100 leading-none mb-1 -rotate-2 origin-bottom-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]`}
-                style={{ animationDelay: '340ms' }}
+              <RevealBlock
+                variant="mask"
+                direction="right"
+                delay={0.28}
+                immediate
+                ready={ready}
               >
-                Hello, I&apos;m
-              </p>
+                <p className="font-[Alex_Brush] text-3xl sm:text-[34px] lg:text-[38px] text-zinc-100 leading-none mb-1 -rotate-2 origin-bottom-left drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+                  Hello, I&apos;m
+                </p>
+              </RevealBlock>
 
               <h1 className="font-[Anton] uppercase text-[46px] sm:text-[54px] md:text-[56px] lg:text-[76px] leading-[0.88] tracking-[0.01em] text-white drop-shadow-[0_4px_24px_rgba(0,0,0,0.9)]">
-                <span className="block overflow-hidden">
-                  <span
-                    className={`${ready ? 'anim-mask-up' : 'anim-paused'} block`}
-                    style={{ animationDelay: '420ms' }}
-                  >
-                    {person.firstName}
-                  </span>
-                </span>
-                <span className="block overflow-hidden">
-                  <span
-                    className={`${ready ? 'anim-mask-up' : 'anim-paused'} block`}
-                    style={{ animationDelay: '540ms' }}
-                  >
-                    {person.lastName}
-                  </span>
-                </span>
+                <TextReveal
+                  text={person.firstName}
+                  mode="char"
+                  as="span"
+                  delay={0.34}
+                  stagger={0.032}
+                  immediate
+                  ready={ready}
+                  className="block"
+                />
+                <TextReveal
+                  text={person.lastName}
+                  mode="char"
+                  as="span"
+                  delay={0.48}
+                  stagger={0.032}
+                  immediate
+                  ready={ready}
+                  className="block"
+                />
               </h1>
 
               <div className="mt-3 font-[Oswald] font-semibold uppercase text-base sm:text-lg lg:text-[21px] leading-[1.15] tracking-[0.04em] text-[#dc2626]">
-                <div className="overflow-hidden">
-                  <div
-                    className={ready ? 'anim-mask-up' : 'anim-paused'}
-                    style={{ animationDelay: '650ms' }}
-                  >
-                    {person.heroSubtitle[0]}
-                  </div>
-                </div>
-                <div className="overflow-hidden">
-                  <div
-                    className={ready ? 'anim-mask-up' : 'anim-paused'}
-                    style={{ animationDelay: '730ms' }}
-                  >
-                    {person.heroSubtitle[1]}
-                  </div>
-                </div>
+                <GlitchReveal
+                  text={person.heroSubtitle[0]}
+                  delay={0.6}
+                  immediate
+                  ready={ready}
+                />
+                <TextReveal
+                  text={person.heroSubtitle[1]}
+                  mode="line"
+                  delay={0.68}
+                  immediate
+                  ready={ready}
+                />
                 <div
                   className={`${ready ? 'anim-line-x' : 'anim-paused'} mt-2.5 h-[2px] w-16 bg-gradient-to-r from-[#dc2626] to-transparent`}
-                  style={{ animationDelay: '820ms' }}
+                  style={{ animationDelay: '780ms' }}
                 />
               </div>
 
-              <p
-                className={`${ready ? 'anim-fade-up' : 'anim-paused'} mt-3 max-w-[330px] text-[12.5px] lg:text-[13px] leading-[1.58] text-zinc-300/90 font-normal`}
-                style={{ animationDelay: '820ms' }}
-              >
-                {person.heroBio}
-              </p>
+              <TextReveal
+                text={person.heroBio}
+                mode="word"
+                as="p"
+                delay={0.74}
+                stagger={0.016}
+                immediate
+                ready={ready}
+                className="mt-3 max-w-[330px] text-[12.5px] lg:text-[13px] leading-[1.58] text-zinc-300/90 font-normal"
+              />
 
-              <div
-                className={`${ready ? 'anim-fade-up' : 'anim-paused'} mt-5 inline-flex items-center gap-2.5 text-[10px] lg:text-[10.5px] font-semibold tracking-[0.14em] uppercase text-zinc-200`}
-                style={{ animationDelay: '920ms' }}
+              <RevealBlock
+                variant="slide"
+                direction="up"
+                delay={0.96}
+                immediate
+                ready={ready}
               >
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#dc2626]/60 bg-[#dc2626]/15 text-[#ef4444]">
-                  <Globe className="w-3 h-3" />
-                </span>
-                <span>{person.availabilityBadge}</span>
-              </div>
+                <div className="mt-5 inline-flex items-center gap-2.5 text-[10px] lg:text-[10.5px] font-semibold tracking-[0.14em] uppercase text-zinc-200">
+                  <span className="inline-flex h-5 w-5 items-center justify-center rounded-full border border-[#dc2626]/60 bg-[#dc2626]/15 text-[#ef4444]">
+                    <Globe className="w-3 h-3" />
+                  </span>
+                  <span>{person.availabilityBadge}</span>
+                </div>
+              </RevealBlock>
             </div>
 
             {/* Center Spacer on Desktop/Tablet for Portrait (Columns 5-9) */}
@@ -327,10 +388,14 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Right Callout + Stats Column (Columns 10-12 on Desktop/Tablet) */}
             <div className="md:col-span-3 md:order-3 pointer-events-auto flex flex-col items-start md:items-end justify-end gap-5 lg:gap-12 pb-1 md:pb-6">
-              {/* Floating Circular Sparkle Callout */}
-              <div
-                className={`${ready ? 'anim-fade-right' : 'anim-paused'} flex items-center gap-3 md:self-start md:-ml-8 lg:-ml-6 md:-mt-20 lg:-mt-28 bg-[#09090b]/60 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none px-3 py-2 md:p-0 rounded-lg border border-white/10 md:border-0 w-full md:w-auto`}
-                style={{ animationDelay: '650ms' }}
+              {/* Floating Circular Sparkle Callout with Rotation + Zoom */}
+              <RevealBlock
+                variant="rotate"
+                direction="left"
+                delay={0.62}
+                immediate
+                ready={ready}
+                className="flex items-center gap-3 md:self-start md:-ml-8 lg:-ml-6 md:-mt-20 lg:-mt-28 bg-[#09090b]/60 md:bg-transparent backdrop-blur-sm md:backdrop-blur-none px-3 py-2 md:p-0 rounded-lg border border-white/10 md:border-0 w-full md:w-auto"
               >
                 <div className="flex h-10 w-10 lg:h-11 lg:w-11 shrink-0 items-center justify-center rounded-full border border-[#dc2626]/70 bg-[#1a0507]/80 shadow-[0_0_24px_rgba(220,38,38,0.28)]">
                   <SparkleIcon className="w-4 h-4 text-[#f87171]" />
@@ -338,17 +403,24 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <p className="md:max-w-[148px] text-[11.5px] leading-[1.38] text-zinc-200 font-medium">
                   {person.floatingCallout}
                 </p>
-              </div>
+              </RevealBlock>
 
-              {/* Mobile 3-Column Stat Grid / Desktop Vertical Stats Stack */}
-              <div className="w-full grid grid-cols-3 md:flex md:flex-col justify-between md:justify-end items-start md:items-end gap-3 sm:gap-5 lg:gap-7 pt-1 md:pt-0 border-t border-white/8 md:border-0">
+              {/* Mobile 3-Column Stat Grid / Desktop Vertical Stats Stack (3D Flip Stagger) */}
+              <StaggerGroup
+                stagger={0.11}
+                delay={0.7}
+                immediate
+                ready={ready}
+                className="w-full grid grid-cols-3 md:flex md:flex-col justify-between md:justify-end items-start md:items-end gap-3 sm:gap-5 lg:gap-7 pt-1 md:pt-0 border-t border-white/8 md:border-0"
+              >
                 {stats.map((stat, idx) => {
                   const delayMs = 740 + idx * 120;
                   return (
-                    <div
+                    <StaggerItem
                       key={stat.label.join(' ')}
-                      style={{ animationDelay: `${delayMs}ms` }}
-                      className={`${ready ? 'anim-fade-right' : 'anim-paused'} flex flex-col md:flex-row items-start md:items-center gap-1 md:gap-3.5 md:w-[175px] lg:w-[205px]`}
+                      variant="flip3d"
+                      direction="left"
+                      className="flex flex-col md:flex-row items-start md:items-center gap-1 md:gap-3.5 md:w-[175px] lg:w-[205px]"
                     >
                       <span className="font-[Anton] text-[34px] sm:text-[40px] lg:text-[50px] leading-none text-[#dc2626] tracking-tight tabular-nums md:min-w-[58px] lg:min-w-[74px] text-left md:text-right">
                         <StatCounter
@@ -361,10 +433,10 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                         <div>{stat.label[0]}</div>
                         <div>{stat.label[1]}</div>
                       </div>
-                    </div>
+                    </StaggerItem>
                   );
                 })}
-              </div>
+              </StaggerGroup>
             </div>
           </div>
         </div>

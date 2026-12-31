@@ -1,7 +1,14 @@
 import React from 'react';
 import { Code2, Shield, Wrench } from 'lucide-react';
 import { portfolioData, SkillModule } from '../data/portfolioData';
-import { useInView } from '../hooks/useInView';
+import {
+  GlitchReveal,
+  RevealBlock,
+  StaggerGroup,
+  StaggerItem,
+  TextReveal,
+} from '../motion/RevealPrimitives';
+import { MOTION_TIMING, RevealKind } from '../motion/revealConfig';
 
 const ArsenalPageBlock: React.FC<{
   pageNum: number;
@@ -10,13 +17,20 @@ const ArsenalPageBlock: React.FC<{
   heading: string;
   subheading: string;
   items: SkillModule[];
+  cardVariant: RevealKind;
   icon: React.ReactNode;
-}> = ({ pageNum, pageId, sectionCode, heading, subheading, items, icon }) => {
-  const { ref, inView } = useInView<HTMLElement>(0.05);
-
+}> = ({
+  pageNum,
+  pageId,
+  sectionCode,
+  heading,
+  subheading,
+  items,
+  cardVariant,
+  icon,
+}) => {
   return (
     <section
-      ref={ref}
       id={pageId}
       data-page-num={pageNum}
       className="md:min-h-[85vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28 flex items-center"
@@ -26,40 +40,40 @@ const ArsenalPageBlock: React.FC<{
           <div>
             <div className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.16em] text-[#dc2626]">
               {icon}
-              <span>
-                PAGE {String(pageNum).padStart(2, '0')} // {sectionCode}
-              </span>
+              <GlitchReveal
+                text={`PAGE ${String(pageNum).padStart(2, '0')} // ${sectionCode}`}
+              />
             </div>
-            <div className="overflow-hidden mt-1">
-              <h2
-                className={`font-[Oswald] text-3xl sm:text-5xl font-semibold uppercase tracking-[0.04em] text-white ${
-                  inView ? 'anim-mask-up' : 'anim-paused'
-                }`}
-              >
-                {heading}
-              </h2>
-            </div>
+            <TextReveal
+              text={heading}
+              mode="char"
+              as="h2"
+              delay={0.08}
+              className="mt-1 font-[Oswald] text-3xl sm:text-5xl font-semibold uppercase tracking-[0.04em] text-white"
+            />
           </div>
-          <span className="border border-white/15 bg-white/[0.03] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-300">
-            {subheading}
-          </span>
+          <RevealBlock variant="zoom" delay={0.12}>
+            <span className="inline-block border border-white/15 bg-white/[0.03] px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-zinc-300">
+              {subheading}
+            </span>
+          </RevealBlock>
           <span
             aria-hidden="true"
-            style={{ animationDelay: '180ms' }}
-            className={`absolute bottom-0 left-0 h-[1.5px] w-40 bg-gradient-to-r from-[#dc2626] to-transparent ${
-              inView ? 'anim-line-x' : 'anim-paused'
-            }`}
+            data-gsap-line-x
+            className="absolute bottom-0 left-0 h-[1.5px] w-44 bg-gradient-to-r from-[#dc2626] to-transparent"
           />
         </div>
 
-        <div className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <StaggerGroup
+          stagger={MOTION_TIMING.stagger.card}
+          className="mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"
+        >
           {items.map((mod, idx) => (
-            <div
+            <StaggerItem
               key={mod.name}
-              style={{ animationDelay: `${80 + idx * 55}ms` }}
-              className={`border border-white/12 bg-white/[0.02] p-6 hover:border-[#dc2626]/70 transition-colors ${
-                inView ? 'anim-fade-up' : 'anim-paused'
-              }`}
+              variant={cardVariant}
+              direction="up"
+              className="border border-white/12 bg-white/[0.02] p-6 hover:border-[#dc2626]/70 transition-colors"
             >
               <div className="flex items-center justify-between text-[10.5px] font-bold uppercase tracking-[0.14em]">
                 <span className="font-[Oswald] text-xl text-[#dc2626] tabular-nums">
@@ -75,9 +89,9 @@ const ArsenalPageBlock: React.FC<{
               <p className="mt-2.5 text-sm leading-relaxed text-zinc-400">
                 {mod.summary}
               </p>
-            </div>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGroup>
       </div>
     </section>
   );
@@ -104,6 +118,7 @@ export const ArsenalPages: React.FC = () => {
         heading="CYBERSECURITY DOMAINS"
         subheading="6 CORE SECURITY MODULES"
         items={securityModules}
+        cardVariant="flip3d"
         icon={<Shield className="w-3.5 h-3.5" />}
       />
 
@@ -115,6 +130,7 @@ export const ArsenalPages: React.FC = () => {
         heading="SECURITY ASSESSMENT TOOLBOX"
         subheading="8 OPERATOR TOOLS"
         items={toolModules}
+        cardVariant="zoom"
         icon={<Wrench className="w-3.5 h-3.5" />}
       />
 
@@ -126,6 +142,7 @@ export const ArsenalPages: React.FC = () => {
         heading="PROGRAMMING & SYSTEMS STACK"
         subheading="7 LANGUAGES & DATABASES"
         items={codeModules}
+        cardVariant="rotate"
         icon={<Code2 className="w-3.5 h-3.5" />}
       />
     </>

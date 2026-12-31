@@ -1,15 +1,20 @@
 import React from 'react';
 import { Terminal, Shield, MapPin, GraduationCap } from 'lucide-react';
 import { portfolioData } from '../data/portfolioData';
-import { useInView } from '../hooks/useInView';
+import {
+  GlitchReveal,
+  RevealBlock,
+  StaggerGroup,
+  StaggerItem,
+  TextReveal,
+} from '../motion/RevealPrimitives';
+import { MOTION_TIMING } from '../motion/revealConfig';
 
 export const IdentityTerminalSection: React.FC = () => {
-  const { ref, inView } = useInView<HTMLElement>(0.05);
   const { person, coreDomains, terminalTabs } = portfolioData;
 
   return (
     <section
-      ref={ref}
       id="page-02"
       data-page-num="2"
       className="md:min-h-[85vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28 flex items-center"
@@ -17,48 +22,57 @@ export const IdentityTerminalSection: React.FC = () => {
       <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="relative flex flex-wrap items-center justify-between gap-3 pb-8 border-b border-white/10">
           <div>
-            <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#dc2626]">
-              PAGE 02 // IDENTITY &amp; PROFILE
-            </div>
-            <div className="overflow-hidden mt-1">
-              <h2
-                className={`font-[Oswald] text-3xl sm:text-5xl font-semibold uppercase tracking-[0.04em] text-white ${
-                  inView ? 'anim-mask-up' : 'anim-paused'
-                }`}
-              >
-                BEYOND THE CODE.
-              </h2>
-            </div>
+            <GlitchReveal
+              text="PAGE 02 // IDENTITY & PROFILE"
+              className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#dc2626]"
+            />
+            <TextReveal
+              text="BEYOND THE CODE."
+              mode="char"
+              as="h2"
+              delay={0.08}
+              className="mt-1 font-[Oswald] text-3xl sm:text-5xl font-semibold uppercase tracking-[0.04em] text-white"
+            />
           </div>
-          <span className="border border-[#dc2626]/50 bg-[#dc2626]/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#f87171]">
-            VERIFIED OPERATOR PROFILE
-          </span>
+
+          <RevealBlock variant="zoom" delay={0.14}>
+            <span className="inline-block border border-[#dc2626]/50 bg-[#dc2626]/10 px-3 py-1 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-[#f87171]">
+              VERIFIED OPERATOR PROFILE
+            </span>
+          </RevealBlock>
+
           <span
             aria-hidden="true"
-            style={{ animationDelay: '180ms' }}
-            className={`absolute bottom-0 left-0 h-[1.5px] w-40 bg-gradient-to-r from-[#dc2626] to-transparent ${
-              inView ? 'anim-line-x' : 'anim-paused'
-            }`}
+            data-gsap-line-x
+            className="absolute bottom-0 left-0 h-[1.5px] w-44 bg-gradient-to-r from-[#dc2626] to-transparent"
           />
         </div>
 
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-          {/* Left Bio & Profile Facts */}
-          <div
-            style={{ animationDelay: '100ms' }}
-            className={`lg:col-span-6 space-y-6 ${
-              inView ? 'anim-fade-up' : 'anim-paused'
-            }`}
-          >
-            <p className="text-lg sm:text-xl leading-relaxed text-zinc-100 font-medium">
-              {person.heroBio}
-            </p>
-            <p className="text-sm sm:text-base leading-relaxed text-zinc-400">
-              {person.extendedBio}
-            </p>
+          {/* Left Bio & Dashboard Profile Facts */}
+          <div className="lg:col-span-6 space-y-6">
+            <TextReveal
+              text={person.heroBio}
+              mode="word"
+              as="p"
+              stagger={0.014}
+              className="text-lg sm:text-xl leading-relaxed text-zinc-100 font-medium"
+            />
+            <RevealBlock variant="fade" delay={0.18}>
+              <p className="text-sm sm:text-base leading-relaxed text-zinc-400">
+                {person.extendedBio}
+              </p>
+            </RevealBlock>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-              <div className="border border-white/12 bg-white/[0.02] p-5">
+            <StaggerGroup
+              stagger={MOTION_TIMING.stagger.card}
+              className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2"
+            >
+              <StaggerItem
+                variant="flip3d"
+                direction="up"
+                className="border border-white/12 bg-white/[0.02] p-5"
+              >
                 <div className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#dc2626]">
                   <GraduationCap className="w-4 h-4" />
                   <span>ACADEMIC BASE</span>
@@ -66,9 +80,13 @@ export const IdentityTerminalSection: React.FC = () => {
                 <div className="mt-2 text-sm sm:text-base font-semibold text-white">
                   {person.institution}
                 </div>
-              </div>
+              </StaggerItem>
 
-              <div className="border border-white/12 bg-white/[0.02] p-5">
+              <StaggerItem
+                variant="flip3d"
+                direction="up"
+                className="border border-white/12 bg-white/[0.02] p-5"
+              >
                 <div className="flex items-center gap-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-[#dc2626]">
                   <Shield className="w-4 h-4" />
                   <span>PRIMARY FOCUS</span>
@@ -76,35 +94,34 @@ export const IdentityTerminalSection: React.FC = () => {
                 <div className="mt-2 text-sm sm:text-base font-semibold text-white">
                   {person.primaryFocus}
                 </div>
-              </div>
-            </div>
+              </StaggerItem>
+            </StaggerGroup>
 
             <div>
               <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#dc2626] mb-3.5">
                 CORE DOMAINS &amp; FOCUS AREAS (10)
               </div>
-              <div className="flex flex-wrap gap-2">
-                {coreDomains.map((domain, idx) => (
-                  <span
-                    key={domain}
-                    style={{ animationDelay: `${180 + idx * 30}ms` }}
-                    className={`border border-white/15 bg-white/[0.02] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-zinc-200 ${
-                      inView ? 'anim-fade-up' : 'anim-paused'
-                    }`}
-                  >
-                    {domain}
-                  </span>
+              <StaggerGroup
+                stagger={MOTION_TIMING.stagger.dense}
+                className="flex flex-wrap gap-2"
+              >
+                {coreDomains.map((domain) => (
+                  <StaggerItem key={domain} variant="zoom" direction="up">
+                    <span className="inline-block border border-white/15 bg-white/[0.02] px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.11em] text-zinc-200">
+                      {domain}
+                    </span>
+                  </StaggerItem>
                 ))}
-              </div>
+              </StaggerGroup>
             </div>
           </div>
 
-          {/* Right Inline Kali Terminal Console — ALL 3 Command Outputs Shown Simultaneously */}
-          <div
-            style={{ animationDelay: '180ms' }}
-            className={`lg:col-span-6 border border-white/15 bg-[#0c0c10] shadow-[0_20px_60px_rgba(0,0,0,0.8)] ${
-              inView ? 'anim-fade-right' : 'anim-paused'
-            }`}
+          {/* Right Inline Security Operator Dashboard Terminal */}
+          <RevealBlock
+            variant="blur"
+            direction="left"
+            delay={0.14}
+            className="lg:col-span-6 border border-white/15 bg-[#0c0c10] shadow-[0_20px_60px_rgba(0,0,0,0.8)]"
           >
             <div className="flex items-center justify-between border-b border-white/10 bg-[#121218] px-4 py-3">
               <div className="flex items-center gap-2.5">
@@ -122,9 +139,18 @@ export const IdentityTerminalSection: React.FC = () => {
               </span>
             </div>
 
-            <div className="divide-y divide-white/10 font-mono text-xs sm:text-[13px] leading-relaxed">
+            <StaggerGroup
+              stagger={0.12}
+              delay={0.2}
+              className="divide-y divide-white/10 font-mono text-xs sm:text-[13px] leading-relaxed"
+            >
               {terminalTabs.map((block) => (
-                <div key={block.cmd} className="p-5 space-y-2">
+                <StaggerItem
+                  key={block.cmd}
+                  variant="slide"
+                  direction="up"
+                  className="p-5 space-y-2"
+                >
                   <div className="text-[#ef4444] font-semibold">
                     {block.prompt} {block.cmd}
                   </div>
@@ -135,14 +161,17 @@ export const IdentityTerminalSection: React.FC = () => {
                       </div>
                     ))}
                   </div>
-                </div>
+                </StaggerItem>
               ))}
               <div className="px-5 py-3.5 flex items-center gap-2 text-[11px] text-zinc-400 bg-black/35">
                 <MapPin className="w-3.5 h-3.5 text-[#dc2626]" />
-                <span>Nashik, Maharashtra, India &mdash; Open to internships &amp; security collaborations</span>
+                <span>
+                  Nashik, Maharashtra, India &mdash; Open to internships &amp;
+                  security collaborations
+                </span>
               </div>
-            </div>
-          </div>
+            </StaggerGroup>
+          </RevealBlock>
         </div>
       </div>
     </section>
