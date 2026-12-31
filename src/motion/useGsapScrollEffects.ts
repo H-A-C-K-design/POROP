@@ -11,11 +11,10 @@ export function useGsapScrollEffects() {
 
     mm.add('(prefers-reduced-motion: no-preference)', () => {
       const ctx = gsap.context(() => {
-        // 1. Hero multi-plane scrub parallax (PORTFOLIO backdrop, 3D ring, portrait)
+        // 1. Hero multi-plane scrub parallax (PORTFOLIO backdrop & portrait)
         const heroEl = document.querySelector<HTMLElement>('#page-01');
         if (heroEl) {
           const backdrop = heroEl.querySelector('[data-gsap-hero-backdrop]');
-          const ring = heroEl.querySelector('[data-gsap-hero-ring]');
           const portrait = heroEl.querySelector('[data-gsap-hero-portrait]');
 
           if (backdrop) {
@@ -27,20 +26,6 @@ export function useGsapScrollEffects() {
                 start: 'top top',
                 end: 'bottom top',
                 scrub: 0.6,
-              },
-            });
-          }
-
-          if (ring) {
-            gsap.to(ring, {
-              y: 45,
-              rotateZ: 28,
-              ease: MOTION_EASINGS.gsapNone,
-              scrollTrigger: {
-                trigger: heroEl,
-                start: 'top top',
-                end: 'bottom top',
-                scrub: 0.8,
               },
             });
           }

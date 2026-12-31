@@ -230,16 +230,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </span>
             </div>
 
-            {/* Layer 1.5 (Mid 3D Plane: Z = -24px): Subtle 3D Tilted Orbital Studio Rim Ring */}
-            <div
-              aria-hidden="true"
-              data-gsap-hero-ring
-              className="pointer-events-none hidden sm:block absolute left-1/2 top-[56%] w-[380px] md:w-[460px] lg:w-[560px] h-[380px] md:h-[460px] lg:h-[560px] rounded-full border border-[#dc2626]/22 shadow-[0_0_65px_rgba(220,38,38,0.18)]"
-              style={{
-                transform: 'translate3d(-50%, -50%, -24px) rotateX(68deg)',
-              }}
-            />
-
             {/* Layer 2 (Front 3D Plane: Z = +55px): Cutout Portrait Standing In Front of Stretched PORTFOLIO */}
             <div
               data-gsap-hero-portrait
