@@ -33,6 +33,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const { person, stats } = portfolioData;
   const [isBlinking, setIsBlinking] = useState(false);
   const [scrollOffset, setScrollOffset] = useState(0);
+  const [tilt, setTilt] = useState({ rx: 0, ry: 0, active: false });
+  const stageRef = useRef<HTMLDivElement | null>(null);
   const timersRef = useRef<number[]>([]);
 
   useEffect(() => {
@@ -43,7 +45,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     const onScroll = () => {
       if (!rafId) {
         rafId = requestAnimationFrame(() => {
-          // Clamp >= 0 to handle iOS elastic overscroll bounce cleanly
           setScrollOffset(Math.max(0, Math.min(window.scrollY, 800)));
           rafId = 0;
         });
@@ -70,13 +71,11 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
       return;
     }
 
-    // Initial 1-second blink sequence right as the hero text finishes revealing
     const initialTimer = window.setTimeout(() => {
       triggerBlink(480, 180);
     }, 950);
     timersRef.current.push(initialTimer);
 
-    // Ongoing natural periodic blink every 2.8 seconds
     const intervalId = window.setInterval(() => {
       triggerBlink(220, 140);
     }, 2800);
@@ -88,24 +87,48 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     };
   }, [ready]);
 
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const rect = stageRef.current?.getBoundingClientRect();
+    if (!rect) return;
+    const nx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
+    const clampedX = Math.max(-1, Math.min(1, nx));
+    const clampedY = Math.max(-1, Math.min(1, ny));
+    setTilt({
+      rx: -clampedY * 6.5,
+      ry: clampedX * 8.5,
+      active: true,
+    });
+  };
+
+  const resetTilt = () => {
+    setTilt({ rx: 0, ry: 0, active: false });
+  };
+
   const portraitMaskStyle: React.CSSProperties = {
-    filter: 'contrast(1.04) saturate(1.02)',
+    filter: 'contrast(1.06) saturate(1.03)',
     WebkitMaskImage:
-      'linear-gradient(to bottom, black 82%, rgba(0,0,0,0.5) 93%, transparent 100%)',
+      'linear-gradient(to bottom, black 80%, rgba(0,0,0,0.48) 92%, transparent 100%)',
     maskImage:
-      'linear-gradient(to bottom, black 82%, rgba(0,0,0,0.5) 93%, transparent 100%)',
+      'linear-gradient(to bottom, black 80%, rgba(0,0,0,0.48) 92%, transparent 100%)',
   };
 
   return (
     <header
       id="page-01"
       data-page-num="1"
+      onPointerMove={handlePointerMove}
+      onPointerLeave={resetTilt}
       className="relative overflow-hidden border-b border-white/10 bg-[#09090b]"
     >
       {/* Subtle ambient crimson glow behind portrait */}
       <div className="pointer-events-none absolute inset-0 hero-crimson-aura" />
 
-      <div className="relative mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12 pt-[max(1.25rem,env(safe-area-inset-top))]">
+      <div
+        ref={stageRef}
+        className="hero-3d-stage relative mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12 pt-[max(1.25rem,env(safe-area-inset-top))]"
+      >
         {/* Top Meta Bar */}
         <div className="relative z-30 flex items-start justify-between gap-3">
           <div
@@ -127,62 +150,98 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           </button>
         </div>
 
-        {/* Hero Main Layered Composition */}
-        <div className="relative mt-2 sm:mt-3 md:min-h-[580px] lg:min-h-[670px] flex flex-col justify-between">
-          {/* Layer 1: Giant Edge-to-Edge Red Backdrop PORTFOLIO Typography with multi-plane depth */}
+        {/* Hero 3D Layered Composition */}
+        <div className="hero-3d-preserve relative mt-2 sm:mt-3 md:min-h-[600px] lg:min-h-[690px] flex flex-col justify-between">
+          {/* Interactive 3D Stage (wraps Back Stretched Text + Mid Rim Ring + Front Portrait) */}
           <div
-            aria-hidden="true"
-            className="pointer-events-none relative z-10 w-full flex justify-center pt-1 sm:pt-2 overflow-hidden"
-            style={{ transform: `translate3d(0, ${scrollOffset * 0.14}px, 0)` }}
+            className={`hero-3d-preserve relative md:absolute md:inset-0 flex flex-col items-center justify-end pointer-events-none transition-transform duration-300 ease-out ${
+              !tilt.active ? 'hero-3d-ambient' : ''
+            }`}
+            style={
+              tilt.active
+                ? {
+                    transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                  }
+                : undefined
+            }
           >
-            <span
-              className={`${ready ? 'anim-backdrop-rise' : 'anim-paused'} portfolio-backdrop-text block w-full text-center text-[18.2vw] sm:text-[18.5vw] xl:text-[248px] tracking-[-0.025em] leading-[0.84] uppercase whitespace-nowrap`}
-              style={{ animationDelay: '80ms' }}
-            >
-              PORTFOLIO
-            </span>
-          </div>
-
-          {/* Layer 2: Centered Cutout Portrait with Smooth Natural Eye Blink (Tap & Hover) */}
-          <div
-            className="relative z-20 md:absolute md:inset-x-0 md:bottom-0 flex justify-center -mt-9 sm:-mt-16 md:mt-0 pointer-events-none"
-            style={{ transform: `translate3d(0, ${scrollOffset * 0.05}px, 0)` }}
-          >
+            {/* Layer 1 (Back 3D Plane: Z = -55px): Tall Vertically Stretched PORTFOLIO Behind Portrait */}
             <div
-              onMouseEnter={() => triggerBlink(220, 140)}
-              onClick={() => triggerBlink(260, 140)}
-              style={{ animationDelay: '180ms' }}
-              className={`${ready ? 'anim-portrait-rise' : 'anim-paused'} pointer-events-auto relative w-[255px] sm:w-[320px] md:w-[360px] lg:w-[465px] xl:w-[500px] flex justify-center items-end cursor-pointer`}
+              aria-hidden="true"
+              className="pointer-events-none relative md:absolute md:inset-x-0 md:top-0 z-10 w-full flex justify-center pt-1 sm:pt-2 overflow-visible"
+              style={{
+                transform: `translate3d(0, ${scrollOffset * 0.14}px, -55px) scale(1.04)`,
+              }}
             >
-              {/* Soft crimson halo directly behind head/shoulders */}
-              <div className="pointer-events-none absolute top-[12%] h-[56%] w-[78%] rounded-full bg-[#b91c1c]/28 blur-[56px] md:blur-[76px]" />
+              <span
+                className={`${ready ? 'anim-backdrop-rise' : 'anim-paused'} portfolio-backdrop-text block w-full text-center text-[18.4vw] sm:text-[18.5vw] xl:text-[252px] tracking-[-0.025em] leading-[0.82] uppercase whitespace-nowrap`}
+                style={{
+                  animationDelay: '80ms',
+                  transformOrigin: 'top center',
+                }}
+              >
+                <span className="inline-block w-full origin-top scale-y-[2.1] sm:scale-y-[1.9] md:scale-y-[1.62] lg:scale-y-[1.72]">
+                  PORTFOLIO
+                </span>
+              </span>
+            </div>
 
-              {/* Base Open-Eyes Cutout Portrait */}
-              <img
-                src={person.portraitSrc}
-                alt={`${person.fullName} — ${person.heroSubtitle.join(' ')}`}
-                className="relative z-10 w-full h-auto max-h-[360px] sm:max-h-[420px] md:max-h-[460px] lg:max-h-[565px] object-contain object-bottom drop-shadow-[0_18px_45px_rgba(0,0,0,0.85)] select-none"
-                style={portraitMaskStyle}
-              />
+            {/* Layer 1.5 (Mid 3D Plane: Z = -24px): Subtle 3D Tilted Orbital Studio Rim Ring Behind Shoulders */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none hidden sm:block absolute left-1/2 top-[56%] w-[380px] md:w-[460px] lg:w-[560px] h-[380px] md:h-[460px] lg:h-[560px] rounded-full border border-[#dc2626]/22 shadow-[0_0_65px_rgba(220,38,38,0.18)]"
+              style={{
+                transform: 'translate3d(-50%, -50%, -24px) rotateX(68deg)',
+              }}
+            />
 
-              {/* Seamless Pixel-Aligned Closed-Eyelids Blink Layer */}
-              <img
-                src={person.portraitBlinkSrc}
-                alt=""
-                aria-hidden="true"
-                className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 w-full h-auto max-h-[360px] sm:max-h-[420px] md:max-h-[460px] lg:max-h-[565px] object-contain object-bottom select-none transition-opacity ${
-                  isBlinking
-                    ? 'opacity-100 duration-150 ease-in'
-                    : 'opacity-0 duration-300 ease-out'
-                }`}
-                style={portraitMaskStyle}
-              />
-
-              {/* Mobile bottom portrait melt */}
+            {/* Layer 2 (Front 3D Plane: Z = +55px): Cutout Portrait Standing In Front of Stretched PORTFOLIO */}
+            <div
+              className="relative z-20 flex justify-center -mt-[12vw] sm:-mt-[13vw] md:mt-auto pointer-events-none"
+              style={{
+                transform: `translate3d(0, ${scrollOffset * 0.04}px, 55px)`,
+              }}
+            >
               <div
-                aria-hidden="true"
-                className="md:hidden pointer-events-none absolute inset-x-0 bottom-0 h-16 z-30 bg-gradient-to-t from-[#09090b] via-[#09090b]/75 to-transparent"
-              />
+                onMouseEnter={() => triggerBlink(220, 140)}
+                onClick={() => triggerBlink(260, 140)}
+                style={{ animationDelay: '180ms' }}
+                className={`${ready ? 'anim-portrait-rise' : 'anim-paused'} pointer-events-auto relative w-[270px] sm:w-[335px] md:w-[375px] lg:w-[475px] xl:w-[515px] flex justify-center items-end cursor-pointer`}
+              >
+                {/* Volumetric crimson rim backlight behind hair & shoulders */}
+                <div className="pointer-events-none absolute top-[10%] h-[62%] w-[82%] rounded-full bg-[#dc2626]/30 blur-[54px] md:blur-[72px]" />
+
+                {/* Base Open-Eyes Cutout Portrait with 3D separation drop-shadow */}
+                <img
+                  src={person.portraitSrc}
+                  alt={`${person.fullName} — ${person.heroSubtitle.join(' ')}`}
+                  className="relative z-10 w-full h-auto max-h-[385px] sm:max-h-[435px] md:max-h-[475px] lg:max-h-[580px] object-contain object-bottom select-none"
+                  style={{
+                    ...portraitMaskStyle,
+                    filter:
+                      'contrast(1.06) saturate(1.03) drop-shadow(0 24px 34px rgba(0,0,0,0.95)) drop-shadow(0 0 24px rgba(220,38,38,0.22))',
+                  }}
+                />
+
+                {/* Seamless Pixel-Aligned Closed-Eyelids Blink Layer */}
+                <img
+                  src={person.portraitBlinkSrc}
+                  alt=""
+                  aria-hidden="true"
+                  className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 w-full h-auto max-h-[385px] sm:max-h-[435px] md:max-h-[475px] lg:max-h-[580px] object-contain object-bottom select-none transition-opacity ${
+                    isBlinking
+                      ? 'opacity-100 duration-150 ease-in'
+                      : 'opacity-0 duration-300 ease-out'
+                  }`}
+                  style={portraitMaskStyle}
+                />
+
+                {/* Mobile bottom portrait melt */}
+                <div
+                  aria-hidden="true"
+                  className="md:hidden pointer-events-none absolute inset-x-0 bottom-0 h-16 z-30 bg-gradient-to-t from-[#09090b] via-[#09090b]/80 to-transparent"
+                />
+              </div>
             </div>
           </div>
 
@@ -193,7 +252,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
           />
 
           {/* Layer 3: Foreground Left Column & Right Column Content */}
-          <div className="relative z-30 pb-9 sm:pb-12 pt-3 md:pt-0 md:mt-auto grid grid-cols-1 md:grid-cols-12 items-end gap-7 md:gap-4 pointer-events-none">
+          <div className="relative z-30 pb-9 sm:pb-12 pt-2 md:pt-0 md:mt-auto grid grid-cols-1 md:grid-cols-12 items-end gap-7 md:gap-4 pointer-events-none">
             {/* Left Info Block (Columns 1-4 on Desktop/Tablet) */}
             <div className="md:col-span-4 md:order-1 pointer-events-auto">
               <p

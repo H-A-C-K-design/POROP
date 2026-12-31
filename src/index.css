@@ -34,18 +34,42 @@
   font-family: "Anton", sans-serif;
   background: linear-gradient(
     180deg,
-    #eb1d2b 0%,
-    #cb1522 42%,
-    #7e0b13 78%,
-    #1b0305 100%
+    #f21d2d 0%,
+    #cc1320 44%,
+    #780912 80%,
+    #140204 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
   color: transparent;
-  letter-spacing: -0.02em;
-  line-height: 0.84;
+  letter-spacing: -0.025em;
+  line-height: 0.82;
   user-select: none;
+}
+
+/* 3D Perspective Stage & Subtle Floating Parallax */
+.hero-3d-stage {
+  perspective: 1150px;
+  transform-style: preserve-3d;
+}
+
+.hero-3d-preserve {
+  transform-style: preserve-3d;
+}
+
+@keyframes cinema3DFloat {
+  0%, 100% {
+    transform: rotateX(1.5deg) rotateY(-2.5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: rotateX(-1.5deg) rotateY(2.5deg) translate3d(0, -5px, 0);
+  }
+}
+
+.hero-3d-ambient {
+  transform-style: preserve-3d;
+  animation: cinema3DFloat 7s ease-in-out infinite;
 }
 
 /* Subtle crimson glow behind hero portrait with gentle cinema breathe */
@@ -319,6 +343,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hero-crimson-aura,
+  .hero-3d-ambient,
   .anim-mask-up,
   .anim-fade-up,
   .anim-fade-down,
