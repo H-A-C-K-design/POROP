@@ -1,0 +1,350 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Anton", sans-serif;
+  --font-condensed: "Oswald", sans-serif;
+  --font-script: "Alex Brush", cursive;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    background-color: #09090b;
+    color: #f4f4f5;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    overflow-x: hidden;
+    background-color: #09090b;
+  }
+}
+
+/* Signature giant red gradient text behind portrait */
+.portfolio-backdrop-text {
+  font-family: "Anton", sans-serif;
+  background: linear-gradient(
+    180deg,
+    #eb1d2b 0%,
+    #cb1522 42%,
+    #7e0b13 78%,
+    #1b0305 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  letter-spacing: -0.02em;
+  line-height: 0.84;
+  user-select: none;
+}
+
+/* Subtle crimson glow behind hero portrait with gentle cinema breathe */
+.hero-crimson-aura {
+  background: radial-gradient(
+    circle at 54% 48%,
+    rgba(204, 27, 36, 0.36) 0%,
+    rgba(136, 14, 22, 0.17) 40%,
+    rgba(9, 9, 11, 0) 72%
+  );
+  animation: cinemaSpotlightPulse 6s ease-in-out infinite alternate;
+}
+
+/* Crimson editorial quote card gradient */
+.quote-crimson-card {
+  background:
+    radial-gradient(circle at 85% 22%, rgba(220, 38, 38, 0.32) 0%, transparent 58%),
+    radial-gradient(circle at 18% 85%, rgba(153, 27, 27, 0.25) 0%, transparent 55%),
+    linear-gradient(155deg, #2d070a 0%, #4b0a10 46%, #1c0406 100%);
+}
+
+/* Subtle 35mm SVG film-grain pattern */
+.cinema-film-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ============================================================
+   CINEMATIC REVEAL CHOREOGRAPHY KEYFRAMES
+   ============================================================ */
+
+@keyframes cinemaSpotlightPulse {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+/* Film-title shutter unmask with subtle skew-to-level settle */
+@keyframes revealMaskUp {
+  0% {
+    opacity: 0;
+    transform: translateY(112%) skewY(2.2deg);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) skewY(0deg);
+    filter: blur(0);
+  }
+}
+
+/* Cinematic rack-focus pull (blur + scale + vertical settle) */
+@keyframes revealFadeUp {
+  0% {
+    opacity: 0;
+    transform: translateY(30px) scale(0.982);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+@keyframes revealFadeDown {
+  0% {
+    opacity: 0;
+    transform: translateY(-18px);
+    filter: blur(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes revealFadeRight {
+  0% {
+    opacity: 0;
+    transform: translateX(34px);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* Hero dramatic PORTFOLIO tracking compression + focus-in */
+@keyframes revealBackdropRise {
+  0% {
+    opacity: 0;
+    letter-spacing: 0.09em;
+    transform: translateY(42px) scale(0.91);
+    filter: blur(12px);
+  }
+  100% {
+    opacity: 1;
+    letter-spacing: -0.025em;
+    transform: translateY(0) scale(1);
+    filter: blur(0);
+  }
+}
+
+/* Portrait emerges out of low-key shadow into crisp cinema lighting */
+@keyframes revealPortraitRise {
+  0% {
+    opacity: 0;
+    transform: translateY(48px) scale(1.03);
+    filter: brightness(0.45) contrast(1.18) blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1) contrast(1) blur(0);
+  }
+}
+
+/* Script calligraphy ink wipe */
+@keyframes revealWipeRight {
+  0% {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+    transform: translateX(-14px);
+    filter: blur(3px);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateX(0);
+    filter: blur(0);
+  }
+}
+
+/* Shutter-curtain image reveal with zoom-out settle */
+@keyframes revealClipCurtain {
+  0% {
+    opacity: 0;
+    clip-path: inset(100% 0 0 0);
+    transform: scale(1.1);
+    filter: brightness(0.55);
+  }
+  100% {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: scale(1);
+    filter: brightness(1);
+  }
+}
+
+/* Horizontal crimson hairline laser draw */
+@keyframes revealLineDrawX {
+  0% {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+/* Vertical crimson timeline spine draw */
+@keyframes revealLineDrawY {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+}
+
+/* One-time diagonal light sheen sweep across revealed frames */
+@keyframes cinemaLightSweep {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(230%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+.anim-mask-up {
+  opacity: 0;
+  animation: revealMaskUp 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-fade-up {
+  opacity: 0;
+  animation: revealFadeUp 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-fade-down {
+  opacity: 0;
+  animation: revealFadeDown 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-fade-right {
+  opacity: 0;
+  animation: revealFadeRight 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-backdrop-rise {
+  opacity: 0;
+  animation: revealBackdropRise 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-portrait-rise {
+  opacity: 0;
+  animation: revealPortraitRise 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-wipe-right {
+  opacity: 0;
+  animation: revealWipeRight 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-clip-curtain {
+  opacity: 0;
+  animation: revealClipCurtain 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-line-x {
+  opacity: 0;
+  transform-origin: left center;
+  animation: revealLineDrawX 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.anim-line-y {
+  opacity: 0;
+  transform-origin: top center;
+  animation: revealLineDrawY 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.cinema-sheen-layer {
+  position: relative;
+  overflow: hidden;
+}
+
+.cinema-sheen-active::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(220, 38, 38, 0.22),
+    rgba(255, 255, 255, 0.14),
+    transparent
+  );
+  pointer-events: none;
+  animation: cinemaLightSweep 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+}
+
+.anim-paused {
+  animation: none !important;
+  opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-crimson-aura,
+  .anim-mask-up,
+  .anim-fade-up,
+  .anim-fade-down,
+  .anim-fade-right,
+  .anim-backdrop-rise,
+  .anim-portrait-rise,
+  .anim-wipe-right,
+  .anim-clip-curtain,
+  .anim-line-x,
+  .anim-line-y,
+  .cinema-sheen-active::after {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    clip-path: none !important;
+    filter: none !important;
+  }
+  .cinema-sheen-active::after {
+    display: none !important;
+  }
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #09090b;
+}
+::-webkit-scrollbar-thumb {
+  background: #27272a;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #cc1b24;
+}
