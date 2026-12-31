@@ -94,8 +94,8 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
     const clampedX = Math.max(-1, Math.min(1, nx));
     const clampedY = Math.max(-1, Math.min(1, ny));
     setTilt({
-      rx: -clampedY * 6.5,
-      ry: clampedX * 8.5,
+      rx: -clampedY * 5.5,
+      ry: clampedX * 7.5,
       active: true,
     });
   };
@@ -105,7 +105,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   const portraitMaskStyle: React.CSSProperties = {
-    filter: 'contrast(1.06) saturate(1.03)',
     WebkitMaskImage:
       'linear-gradient(to bottom, black 80%, rgba(0,0,0,0.48) 92%, transparent 100%)',
     maskImage:
@@ -194,31 +193,28 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Hero 3D Layered Composition */}
-        <div className="hero-3d-preserve relative mt-2 sm:mt-3 md:min-h-[600px] lg:min-h-[690px] flex flex-col justify-between">
-          {/* Interactive 3D Stage (wraps Back Stretched Text + Mid Rim Ring + Front Portrait) */}
+        <div className="relative mt-2 sm:mt-3 md:min-h-[600px] lg:min-h-[690px] flex flex-col justify-between">
+          {/* Interactive 3D Stage (flat compositing-safe tilt without breaking z-index or mask-image) */}
           <div
-            className={`hero-3d-preserve relative md:absolute md:inset-0 flex flex-col items-center justify-end pointer-events-none transition-transform duration-300 ease-out ${
+            className={`relative md:absolute md:inset-0 flex flex-col items-center justify-end pointer-events-none transition-transform duration-300 ease-out ${
               !tilt.active ? 'hero-3d-ambient' : ''
             }`}
             style={
               tilt.active
                 ? {
-                    transform: `rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
+                    transform: `perspective(1150px) rotateX(${tilt.rx}deg) rotateY(${tilt.ry}deg)`,
                   }
                 : undefined
             }
           >
-            {/* Layer 1 (Back 3D Plane: Z = -55px): Tall Vertically Stretched PORTFOLIO Behind Portrait */}
+            {/* Layer 1 (Back Plane): Tall Vertically Stretched PORTFOLIO Behind Portrait */}
             <div
               aria-hidden="true"
               data-gsap-hero-backdrop
               className="pointer-events-none relative md:absolute md:inset-x-0 md:top-0 z-10 w-full flex justify-center pt-1 sm:pt-2 overflow-visible"
-              style={{
-                transform: 'translate3d(0, 0, -55px) scale(1.04)',
-              }}
             >
               <span
-                className={`${ready ? 'anim-backdrop-rise' : 'anim-paused'} portfolio-backdrop-text block w-full text-center text-[18.4vw] sm:text-[18.5vw] xl:text-[252px] tracking-[-0.025em] leading-[0.82] uppercase whitespace-nowrap`}
+                className={`${ready ? 'anim-backdrop-rise' : 'opacity-100'} portfolio-backdrop-text block w-full text-center text-[18.4vw] sm:text-[18.5vw] xl:text-[252px] tracking-[-0.025em] leading-[0.82] uppercase whitespace-nowrap`}
                 style={{
                   animationDelay: '80ms',
                   transformOrigin: 'top center',
@@ -230,33 +226,32 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </span>
             </div>
 
-            {/* Layer 2 (Front 3D Plane: Z = +55px): Cutout Portrait Standing In Front of Stretched PORTFOLIO */}
+            {/* Layer 2 (Front Plane): Cutout Portrait Always Crisp & Visible In Front of Stretched PORTFOLIO */}
             <div
               data-gsap-hero-portrait
               className="relative z-20 flex justify-center -mt-[12vw] sm:-mt-[13vw] md:mt-auto pointer-events-none"
-              style={{
-                transform: 'translate3d(0, 0, 55px)',
-              }}
             >
               <div
                 onMouseEnter={() => triggerBlink(220, 140)}
                 onClick={() => triggerBlink(260, 140)}
-                style={{ animationDelay: '180ms' }}
-                className={`${ready ? 'anim-portrait-rise' : 'anim-paused'} pointer-events-auto relative w-[270px] sm:w-[335px] md:w-[375px] lg:w-[475px] xl:w-[515px] flex justify-center items-end cursor-pointer`}
+                className="pointer-events-auto relative w-[270px] sm:w-[335px] md:w-[375px] lg:w-[475px] xl:w-[515px] flex justify-center items-end cursor-pointer transition-transform duration-700 ease-out"
+                style={{
+                  transform: ready
+                    ? 'translate3d(0, 0, 0) scale(1)'
+                    : 'translate3d(0, 22px, 0) scale(0.98)',
+                }}
               >
-                {/* Volumetric crimson rim backlight behind hair & shoulders */}
-                <div className="pointer-events-none absolute top-[10%] h-[62%] w-[82%] rounded-full bg-[#dc2626]/30 blur-[54px] md:blur-[72px]" />
+                {/* Volumetric crimson rim backlight + separation depth shadow behind portrait */}
+                <div className="pointer-events-none absolute top-[10%] h-[62%] w-[82%] rounded-full bg-[#dc2626]/32 blur-[54px] md:blur-[72px]" />
+                <div className="pointer-events-none absolute top-[18%] h-[65%] w-[64%] rounded-full bg-black/70 blur-[36px]" />
 
-                {/* Base Open-Eyes Cutout Portrait with 3D separation drop-shadow */}
+                {/* Base Open-Eyes Cutout Portrait (no combined filter+mask on img so GPU never drops layer) */}
                 <img
                   src={person.portraitSrc}
                   alt={`${person.fullName} — ${person.heroSubtitle.join(' ')}`}
+                  loading="eager"
                   className="relative z-10 w-full h-auto max-h-[385px] sm:max-h-[435px] md:max-h-[475px] lg:max-h-[580px] object-contain object-bottom select-none"
-                  style={{
-                    ...portraitMaskStyle,
-                    filter:
-                      'contrast(1.06) saturate(1.03) drop-shadow(0 24px 34px rgba(0,0,0,0.95)) drop-shadow(0 0 24px rgba(220,38,38,0.22))',
-                  }}
+                  style={portraitMaskStyle}
                 />
 
                 {/* Seamless Pixel-Aligned Closed-Eyelids Blink Layer */}
@@ -264,6 +259,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                   src={person.portraitBlinkSrc}
                   alt=""
                   aria-hidden="true"
+                  loading="eager"
                   className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 w-full h-auto max-h-[385px] sm:max-h-[435px] md:max-h-[475px] lg:max-h-[580px] object-contain object-bottom select-none transition-opacity ${
                     isBlinking
                       ? 'opacity-100 duration-150 ease-in'

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import {
   createImageMaskVariants,
@@ -7,12 +7,69 @@ import {
   ImageMaskKind,
   MOTION_EASINGS,
   MOTION_TIMING,
-  MOTION_VIEWPORT,
   RevealDirection,
   RevealKind,
   TextRevealMode,
   useMotionProfile,
 } from './revealConfig';
+
+function useReliableInView(disabled = false) {
+  const ref = useRef<HTMLDivElement | null>(null);
+  const [inView, setInView] = useState(disabled);
+
+  useEffect(() => {
+    if (disabled || inView) {
+      setInView(true);
+      return;
+    }
+
+    const el = ref.current;
+    if (!el) return;
+
+    const check = () => {
+      const rect = el.getBoundingClientRect();
+      if (rect.top <= window.innerHeight + 140) {
+        setInView(true);
+        return true;
+      }
+      return false;
+    };
+
+    if (check()) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (
+            entry.isIntersecting ||
+            entry.boundingClientRect.top <= window.innerHeight + 140
+          ) {
+            setInView(true);
+            observer.disconnect();
+            break;
+          }
+        }
+      },
+      { threshold: 0.01, rootMargin: '0px 0px 140px 0px' },
+    );
+
+    const onScroll = () => {
+      if (check()) {
+        observer.disconnect();
+        window.removeEventListener('scroll', onScroll);
+      }
+    };
+
+    observer.observe(el);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      observer.disconnect();
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [disabled, inView]);
+
+  return { ref, inView };
+}
 
 interface RevealBlockProps {
   children: React.ReactNode;
@@ -40,6 +97,7 @@ export const RevealBlock: React.FC<RevealBlockProps> = ({
   style,
 }) => {
   const { isMobile, reduced } = useMotionProfile();
+  const { ref, inView } = useReliableInView(immediate || reduced);
   const variants = createRevealVariants(variant, {
     direction,
     duration,
@@ -49,31 +107,18 @@ export const RevealBlock: React.FC<RevealBlockProps> = ({
     reduced,
   });
 
-  if (immediate) {
-    return (
+  const active = immediate ? ready : inView;
+
+  return (
+    <div ref={immediate ? undefined : ref} className={className} style={style}>
       <motion.div
         initial="hidden"
-        animate={ready ? 'visible' : 'hidden'}
+        animate={active ? 'visible' : 'hidden'}
         variants={variants}
-        className={className}
-        style={style}
       >
         {children}
       </motion.div>
-    );
-  }
-
-  return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={MOTION_VIEWPORT}
-      variants={variants}
-      className={className}
-      style={style}
-    >
-      {children}
-    </motion.div>
+    </div>
   );
 };
 
@@ -101,6 +146,7 @@ export const TextReveal: React.FC<TextRevealProps> = ({
   className = '',
 }) => {
   const { reduced } = useMotionProfile();
+  const { ref, inView } = useReliableInView(immediate || reduced);
   const Tag = motion[as];
 
   const defaultStagger =
@@ -145,13 +191,14 @@ export const TextReveal: React.FC<TextRevealProps> = ({
         },
       };
 
+  const active = immediate ? ready : inView;
+
   return (
     <Tag
+      ref={immediate ? undefined : (ref as React.Ref<never>)}
       aria-label={text}
       initial="hidden"
-      {...(immediate
-        ? { animate: ready ? 'visible' : 'hidden' }
-        : { whileInView: 'visible', viewport: MOTION_VIEWPORT })}
+      animate={active ? 'visible' : 'hidden'}
       variants={containerVariants}
       className={className}
     >
@@ -201,6 +248,7 @@ export const GlitchReveal: React.FC<GlitchRevealProps> = ({
   className = '',
 }) => {
   const { reduced } = useMotionProfile();
+  const { ref, inView } = useReliableInView(immediate || reduced);
   const Tag = motion[as];
 
   const variants = reduced
@@ -235,12 +283,13 @@ export const GlitchReveal: React.FC<GlitchRevealProps> = ({
         },
       };
 
+  const active = immediate ? ready : inView;
+
   return (
     <Tag
+      ref={immediate ? undefined : (ref as React.Ref<never>)}
       initial="hidden"
-      {...(immediate
-        ? { animate: ready ? 'visible' : 'hidden' }
-        : { whileInView: 'visible', viewport: MOTION_VIEWPORT })}
+      animate={active ? 'visible' : 'hidden'}
       variants={variants}
       className={className}
     >
@@ -271,18 +320,20 @@ export const ImageReveal: React.FC<ImageRevealProps> = ({
   sheen = true,
 }) => {
   const { reduced } = useMotionProfile();
+  const { ref, inView } = useReliableInView(reduced);
   const variants = createImageMaskVariants(mask, { duration, delay, reduced });
 
   return (
-    <motion.div
-      initial="hidden"
-      whileInView="visible"
-      viewport={MOTION_VIEWPORT}
-      variants={variants}
-      className={`relative overflow-hidden ${sheen ? 'cinema-sheen-layer cinema-sheen-active' : ''} ${className}`}
-    >
-      <img src={src} alt={alt} className={imgClassName} loading="lazy" />
-    </motion.div>
+    <div ref={ref} className={`relative overflow-hidden ${className}`}>
+      <motion.div
+        initial="imgMasked"
+        animate={inView ? 'imgRevealed' : 'imgMasked'}
+        variants={variants}
+        className={`h-full w-full ${inView && sheen ? 'cinema-sheen-layer cinema-sheen-active' : ''}`}
+      >
+        <img src={src} alt={alt} className={imgClassName} loading="eager" />
+      </motion.div>
+    </div>
   );
 };
 
@@ -304,14 +355,15 @@ export const StaggerGroup: React.FC<StaggerGroupProps> = ({
   className = '',
 }) => {
   const { reduced } = useMotionProfile();
+  const { ref, inView } = useReliableInView(immediate || reduced);
   const variants = createStaggerContainerVariants(stagger, delay, reduced);
+  const active = immediate ? ready : inView;
 
   return (
     <motion.div
+      ref={immediate ? undefined : ref}
       initial="hidden"
-      {...(immediate
-        ? { animate: ready ? 'visible' : 'hidden' }
-        : { whileInView: 'visible', viewport: MOTION_VIEWPORT })}
+      animate={active ? 'visible' : 'hidden'}
       variants={variants}
       className={className}
     >

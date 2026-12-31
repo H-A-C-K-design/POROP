@@ -247,8 +247,8 @@ export function createImageMaskVariants(
 
   if (reduced) {
     return {
-      hidden: { opacity: 1 },
-      visible: { opacity: 1, transition: { duration: 0 } },
+      imgMasked: { opacity: 1 },
+      imgRevealed: { opacity: 1, transition: { duration: 0 } },
     };
   }
 
@@ -261,12 +261,12 @@ export function createImageMaskVariants(
   switch (maskType) {
     case 'circle':
       return {
-        hidden: {
-          opacity: 0.2,
-          clipPath: 'circle(0% at 50% 50%)',
-          scale: 1.08,
+        imgMasked: {
+          opacity: 0.35,
+          clipPath: 'circle(12% at 50% 50%)',
+          scale: 1.06,
         },
-        visible: {
+        imgRevealed: {
           opacity: 1,
           clipPath: 'circle(145% at 50% 50%)',
           scale: 1,
@@ -276,12 +276,12 @@ export function createImageMaskVariants(
 
     case 'iris':
       return {
-        hidden: {
-          opacity: 0.25,
-          clipPath: 'circle(8% at 22% 28%)',
-          scale: 1.07,
+        imgMasked: {
+          opacity: 0.35,
+          clipPath: 'circle(14% at 22% 28%)',
+          scale: 1.06,
         },
-        visible: {
+        imgRevealed: {
           opacity: 1,
           clipPath: 'circle(155% at 22% 28%)',
           scale: 1,
@@ -291,12 +291,12 @@ export function createImageMaskVariants(
 
     case 'diagonal':
       return {
-        hidden: {
-          opacity: 0.15,
-          clipPath: 'polygon(0 0, 0 0, 0 100%, 0 100%)',
-          scale: 1.08,
+        imgMasked: {
+          opacity: 0.35,
+          clipPath: 'polygon(0 0, 18% 0, 0 18%, 0 100%)',
+          scale: 1.06,
         },
-        visible: {
+        imgRevealed: {
           opacity: 1,
           clipPath: 'polygon(0 0, 130% 0, 100% 100%, 0 100%)',
           scale: 1,
@@ -307,12 +307,12 @@ export function createImageMaskVariants(
     case 'shutter':
     default:
       return {
-        hidden: {
-          opacity: 0.1,
-          clipPath: 'inset(100% 0 0 0)',
-          scale: 1.09,
+        imgMasked: {
+          opacity: 0.35,
+          clipPath: 'inset(88% 0 0 0)',
+          scale: 1.06,
         },
-        visible: {
+        imgRevealed: {
           opacity: 1,
           clipPath: 'inset(0% 0 0 0)',
           scale: 1,
