@@ -33,7 +33,7 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
       ref={ref}
       id="page-03"
       data-page-num="3"
-      className="min-h-[82vh] border-b border-white/10 bg-[#09090b] py-20 sm:py-24 flex items-center"
+      className="md:min-h-[82vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-24 flex items-center"
     >
       <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#dc2626] mb-1">

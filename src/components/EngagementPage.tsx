@@ -37,7 +37,7 @@ export const EngagementPage: React.FC = () => {
       ref={ref}
       id="page-19"
       data-page-num="19"
-      className="min-h-[85vh] border-b border-white/10 bg-[#09090b] py-20 sm:py-28 flex items-center"
+      className="md:min-h-[85vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28 flex items-center"
     >
       <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="relative flex flex-wrap items-center justify-between gap-3 pb-7 border-b border-white/10">

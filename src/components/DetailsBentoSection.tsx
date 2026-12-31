@@ -48,11 +48,11 @@ export const DetailsBentoSection: React.FC<DetailsBentoSectionProps> = () => {
       ref={ref}
       id="page-13"
       data-page-num="13"
-      className="min-h-[82vh] border-b border-white/10 bg-[#09090b] flex items-stretch"
+      className="md:min-h-[82vh] border-b border-white/10 bg-[#09090b] flex items-stretch"
     >
       <div className="mx-auto w-full max-w-[1380px] grid grid-cols-1 lg:grid-cols-12">
         {/* Column 1: EDUCATION & SKILLS */}
-        <div className="lg:col-span-5 px-5 sm:px-8 lg:px-12 py-16 sm:py-20 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between">
+        <div className="lg:col-span-5 px-5 sm:px-8 lg:px-12 py-12 sm:py-16 md:py-20 border-b lg:border-b-0 lg:border-r border-white/10 flex flex-col justify-between">
           <div>
             <div className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#dc2626] mb-1">
               PAGE 13 // METHODOLOGY &amp; SUMMARY
@@ -155,7 +155,7 @@ export const DetailsBentoSection: React.FC<DetailsBentoSectionProps> = () => {
         </div>
 
         {/* Column 2: WORK PROCESS */}
-        <div className="lg:col-span-4 px-5 sm:px-8 lg:px-10 py-16 sm:py-20 border-b lg:border-b-0 lg:border-r border-white/10">
+        <div className="lg:col-span-4 px-5 sm:px-8 lg:px-10 py-12 sm:py-16 md:py-20 border-b lg:border-b-0 lg:border-r border-white/10">
           <div className="overflow-hidden">
             <h2
               style={{ animationDelay: '80ms' }}
@@ -203,7 +203,7 @@ export const DetailsBentoSection: React.FC<DetailsBentoSectionProps> = () => {
         </div>
 
         {/* Column 3: CRIMSON QUOTE CARD */}
-        <div className="lg:col-span-3 quote-crimson-card px-6 sm:px-8 lg:px-8 py-16 sm:py-20 flex flex-col justify-between min-h-[380px]">
+        <div className="lg:col-span-3 quote-crimson-card px-6 sm:px-8 lg:px-8 py-12 sm:py-16 md:py-20 flex flex-col justify-between md:min-h-[380px]">
           <div>
             <div
               aria-hidden="true"

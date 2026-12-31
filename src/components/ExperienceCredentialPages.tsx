@@ -102,7 +102,7 @@ export const ExperienceCredentialPages: React.FC = () => {
         ref={page14.ref}
         id="page-14"
         data-page-num="14"
-        className="min-h-[85vh] border-b border-white/10 bg-[#09090b] py-20 sm:py-28 flex items-center"
+        className="md:min-h-[85vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28 flex items-center"
       >
         <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="relative flex flex-wrap items-center justify-between gap-3 pb-8 border-b border-white/10">
@@ -194,7 +194,7 @@ export const ExperienceCredentialPages: React.FC = () => {
         ref={page15.ref}
         id="page-15"
         data-page-num="15"
-        className="min-h-[85vh] border-b border-white/10 bg-[#09090b] py-20 sm:py-28 flex items-center"
+        className="md:min-h-[85vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28 flex items-center"
       >
         <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="relative flex flex-wrap items-center justify-between gap-3 pb-8 border-b border-white/10">
@@ -286,7 +286,7 @@ export const ExperienceCredentialPages: React.FC = () => {
         ref={page16.ref}
         id="page-16"
         data-page-num="16"
-        className="min-h-[85vh] border-b border-white/10 bg-[#09090b] py-20 sm:py-28 flex items-center"
+        className="md:min-h-[85vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28 flex items-center"
       >
         <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="relative flex flex-wrap items-center justify-between gap-3 pb-8 border-b border-white/10">
@@ -366,7 +366,7 @@ export const ExperienceCredentialPages: React.FC = () => {
         ref={page17.ref}
         id="page-17"
         data-page-num="17"
-        className="border-b border-white/10 bg-[#09090b] py-20 sm:py-28"
+        className="border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28"
       >
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="relative flex flex-wrap items-center justify-between gap-3 pb-8 border-b border-white/10">
@@ -475,7 +475,7 @@ export const ExperienceCredentialPages: React.FC = () => {
         ref={page18.ref}
         id="page-18"
         data-page-num="18"
-        className="border-b border-white/10 bg-[#09090b] py-20 sm:py-28"
+        className="border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28"
       >
         <div className="mx-auto max-w-[1380px] px-5 sm:px-8 lg:px-12">
           <div className="relative flex flex-wrap items-center justify-between gap-4 pb-8 border-b border-white/10">

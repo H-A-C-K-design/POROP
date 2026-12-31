@@ -6,10 +6,11 @@ export const ScrollProgressBeam: React.FC = () => {
   useEffect(() => {
     let rafId = 0;
     const updateProgress = () => {
-      const scrollTop = window.scrollY;
+      const scrollTop = Math.max(0, window.scrollY);
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
-      const ratio = docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
+      const ratio =
+        docHeight > 0 ? Math.min(1, Math.max(0, scrollTop / docHeight)) : 0;
       setProgress(ratio);
       rafId = 0;
     };
@@ -35,7 +36,7 @@ export const ScrollProgressBeam: React.FC = () => {
     >
       <div
         className="relative h-full origin-left bg-gradient-to-r from-[#7f1d1d] via-[#dc2626] to-[#f87171] shadow-[0_0_12px_rgba(220,38,38,0.85)] transition-transform duration-75 ease-out"
-        style={{ transform: `scaleX(${progress})` }}
+        style={{ transform: `scale3d(${progress}, 1, 1)` }}
       >
         <span className="absolute right-0 top-1/2 -translate-y-1/2 h-2 w-2 rounded-full bg-[#fca5a5] shadow-[0_0_14px_rgba(248,113,113,1)]" />
       </div>
@@ -48,6 +49,18 @@ export const CinematicAtmosphere: React.FC = () => {
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return;
+    }
+
+    // Only track cursor spotlight on devices with fine hover pointers (desktop/laptop)
+    const hasFinePointer = window.matchMedia(
+      '(hover: hover) and (pointer: fine)',
+    ).matches;
+    if (!hasFinePointer) {
+      if (spotRef.current) {
+        spotRef.current.style.background =
+          'radial-gradient(480px circle at 50% 24%, rgba(220, 38, 38, 0.08), transparent 70%)';
+      }
       return;
     }
 
@@ -78,16 +91,16 @@ export const CinematicAtmosphere: React.FC = () => {
 
   return (
     <>
-      {/* Ambient cursor-following crimson cinema glow */}
+      {/* Ambient cursor-following (desktop) / subtle top crimson glow (mobile) */}
       <div
         ref={spotRef}
         aria-hidden="true"
         className="pointer-events-none fixed inset-0 z-30 transition-opacity duration-500"
       />
-      {/* Ultra-subtle 35mm film grain overlay */}
+      {/* Ultra-subtle 35mm film grain overlay on md+ screens to keep mobile scroll at 60fps */}
       <div
         aria-hidden="true"
-        className="cinema-film-grain pointer-events-none fixed inset-0 z-30 opacity-[0.028]"
+        className="hidden md:block cinema-film-grain pointer-events-none fixed inset-0 z-30 opacity-[0.028]"
       />
     </>
   );

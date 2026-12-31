@@ -12,15 +12,24 @@
     background-color: #09090b;
     color: #f4f4f5;
     font-family: var(--font-sans);
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
   }
 
   body {
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #09090b;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
   }
 }
 
-/* Signature giant red gradient text behind portrait */
+/* Signature giant red gradient text behind portrait (GPU-safe on iOS Safari) */
 .portfolio-backdrop-text {
   font-family: "Anton", sans-serif;
   background: linear-gradient(
@@ -32,6 +41,7 @@
   );
   -webkit-background-clip: text;
   background-clip: text;
+  -webkit-text-fill-color: transparent;
   color: transparent;
   letter-spacing: -0.02em;
   line-height: 0.84;
@@ -57,107 +67,96 @@
     linear-gradient(155deg, #2d070a 0%, #4b0a10 46%, #1c0406 100%);
 }
 
-/* Subtle 35mm SVG film-grain pattern */
+/* Subtle 35mm SVG film-grain pattern (enabled on larger/desktop screens) */
 .cinema-film-grain {
   background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 
 /* ============================================================
-   CINEMATIC REVEAL CHOREOGRAPHY KEYFRAMES
+   CINEMATIC REVEAL CHOREOGRAPHY KEYFRAMES (iOS & Android GPU-Accelerated)
+   Uses pure transform/opacity/clip-path to maintain 60fps on mobile GPUs
    ============================================================ */
 
 @keyframes cinemaSpotlightPulse {
   0% {
     opacity: 0.85;
-    transform: scale(0.98);
+    transform: scale3d(0.98, 0.98, 1);
   }
   100% {
     opacity: 1;
-    transform: scale(1.04);
+    transform: scale3d(1.04, 1.04, 1);
   }
 }
 
-/* Film-title shutter unmask with subtle skew-to-level settle */
+/* Film-title shutter unmask with smooth GPU translate3d & level settle */
 @keyframes revealMaskUp {
   0% {
     opacity: 0;
-    transform: translateY(112%) skewY(2.2deg);
-    filter: blur(4px);
+    transform: translate3d(0, 108%, 0) skewY(2deg);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) skewY(0deg);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) skewY(0deg);
   }
 }
 
-/* Cinematic rack-focus pull (blur + scale + vertical settle) */
+/* Cinematic rack-focus pull (GPU transform + opacity, crisp on mobile Safari/Chrome) */
 @keyframes revealFadeUp {
   0% {
     opacity: 0;
-    transform: translateY(30px) scale(0.982);
-    filter: blur(6px);
+    transform: translate3d(0, 26px, 0) scale3d(0.982, 0.982, 1);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
 @keyframes revealFadeDown {
   0% {
     opacity: 0;
-    transform: translateY(-18px);
-    filter: blur(4px);
+    transform: translate3d(0, -16px, 0);
   }
   100% {
     opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
 @keyframes revealFadeRight {
   0% {
     opacity: 0;
-    transform: translateX(34px);
-    filter: blur(5px);
+    transform: translate3d(28px, 0, 0);
   }
   100% {
     opacity: 1;
-    transform: translateX(0);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
-/* Hero dramatic PORTFOLIO tracking compression + focus-in */
+/* Hero dramatic PORTFOLIO tracking compression + rise (no blur filter so iOS text clip stays crisp) */
 @keyframes revealBackdropRise {
   0% {
     opacity: 0;
-    letter-spacing: 0.09em;
-    transform: translateY(42px) scale(0.91);
-    filter: blur(12px);
+    letter-spacing: 0.06em;
+    transform: translate3d(0, 34px, 0) scale3d(0.92, 0.92, 1);
   }
   100% {
     opacity: 1;
     letter-spacing: -0.025em;
-    transform: translateY(0) scale(1);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
-/* Portrait emerges out of low-key shadow into crisp cinema lighting */
+/* Portrait emerges cleanly out of low-key depth */
 @keyframes revealPortraitRise {
   0% {
     opacity: 0;
-    transform: translateY(48px) scale(1.03);
-    filter: brightness(0.45) contrast(1.18) blur(5px);
+    transform: translate3d(0, 40px, 0) scale3d(1.025, 1.025, 1);
   }
   100% {
     opacity: 1;
-    transform: translateY(0) scale(1);
-    filter: brightness(1) contrast(1) blur(0);
+    transform: translate3d(0, 0, 0) scale3d(1, 1, 1);
   }
 }
 
@@ -165,15 +164,15 @@
 @keyframes revealWipeRight {
   0% {
     opacity: 0;
+    -webkit-clip-path: inset(0 100% 0 0);
     clip-path: inset(0 100% 0 0);
-    transform: translateX(-14px);
-    filter: blur(3px);
+    transform: translate3d(-12px, 0, 0);
   }
   100% {
     opacity: 1;
+    -webkit-clip-path: inset(0 0 0 0);
     clip-path: inset(0 0 0 0);
-    transform: translateX(0);
-    filter: blur(0);
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -181,15 +180,15 @@
 @keyframes revealClipCurtain {
   0% {
     opacity: 0;
+    -webkit-clip-path: inset(100% 0 0 0);
     clip-path: inset(100% 0 0 0);
-    transform: scale(1.1);
-    filter: brightness(0.55);
+    transform: scale3d(1.08, 1.08, 1);
   }
   100% {
     opacity: 1;
+    -webkit-clip-path: inset(0 0 0 0);
     clip-path: inset(0 0 0 0);
-    transform: scale(1);
-    filter: brightness(1);
+    transform: scale3d(1, 1, 1);
   }
 }
 
@@ -197,11 +196,11 @@
 @keyframes revealLineDrawX {
   0% {
     opacity: 0;
-    transform: scaleX(0);
+    transform: scale3d(0, 1, 1);
   }
   100% {
     opacity: 1;
-    transform: scaleX(1);
+    transform: scale3d(1, 1, 1);
   }
 }
 
@@ -209,79 +208,87 @@
 @keyframes revealLineDrawY {
   0% {
     opacity: 0;
-    transform: scaleY(0);
+    transform: scale3d(1, 0, 1);
   }
   100% {
     opacity: 1;
-    transform: scaleY(1);
+    transform: scale3d(1, 1, 1);
   }
 }
 
 /* One-time diagonal light sheen sweep across revealed frames */
 @keyframes cinemaLightSweep {
   0% {
-    transform: translateX(-130%) skewX(-20deg);
+    transform: translate3d(-130%, 0, 0) skewX(-20deg);
     opacity: 0;
   }
   30% {
-    opacity: 0.5;
+    opacity: 0.48;
   }
   100% {
-    transform: translateX(230%) skewX(-20deg);
+    transform: translate3d(230%, 0, 0) skewX(-20deg);
     opacity: 0;
   }
 }
 
 .anim-mask-up {
   opacity: 0;
-  animation: revealMaskUp 0.92s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  animation: revealMaskUp 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-fade-up {
   opacity: 0;
-  animation: revealFadeUp 0.88s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  animation: revealFadeUp 0.82s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-fade-down {
   opacity: 0;
-  animation: revealFadeDown 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  animation: revealFadeDown 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-fade-right {
   opacity: 0;
-  animation: revealFadeRight 0.86s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  animation: revealFadeRight 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-backdrop-rise {
   opacity: 0;
-  animation: revealBackdropRise 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  animation: revealBackdropRise 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-portrait-rise {
   opacity: 0;
-  animation: revealPortraitRise 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity;
+  animation: revealPortraitRise 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-wipe-right {
   opacity: 0;
-  animation: revealWipeRight 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, clip-path;
+  animation: revealWipeRight 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-clip-curtain {
   opacity: 0;
-  animation: revealClipCurtain 1.05s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  will-change: transform, opacity, clip-path;
+  animation: revealClipCurtain 0.98s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-line-x {
   opacity: 0;
   transform-origin: left center;
-  animation: revealLineDrawX 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: revealLineDrawX 0.9s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .anim-line-y {
   opacity: 0;
   transform-origin: top center;
-  animation: revealLineDrawY 1.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: revealLineDrawY 1.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
 
 .cinema-sheen-layer {
@@ -302,7 +309,7 @@
     transparent
   );
   pointer-events: none;
-  animation: cinemaLightSweep 1.25s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
+  animation: cinemaLightSweep 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.35s forwards;
 }
 
 .anim-paused {
@@ -326,8 +333,8 @@
     animation: none !important;
     opacity: 1 !important;
     transform: none !important;
+    -webkit-clip-path: none !important;
     clip-path: none !important;
-    filter: none !important;
   }
   .cinema-sheen-active::after {
     display: none !important;

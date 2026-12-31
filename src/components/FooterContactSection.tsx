@@ -174,7 +174,7 @@ export const FooterContactSection: React.FC<FooterContactSectionProps> = ({
         {/* Minimal Copyright Bottom Strip */}
         <div
           style={{ animationDelay: '440ms' }}
-          className={`mt-10 pt-5 border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10.5px] uppercase tracking-[0.14em] text-zinc-500 ${
+          className={`mt-10 pt-5 pb-[max(0.5rem,env(safe-area-inset-bottom))] border-t border-white/8 flex flex-col sm:flex-row items-center justify-between gap-3 text-[10.5px] uppercase tracking-[0.14em] text-zinc-500 text-center sm:text-left ${
             inView ? 'anim-fade-up' : 'anim-paused'
           }`}
         >

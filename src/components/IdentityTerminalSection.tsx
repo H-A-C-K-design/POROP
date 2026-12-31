@@ -12,7 +12,7 @@ export const IdentityTerminalSection: React.FC = () => {
       ref={ref}
       id="page-02"
       data-page-num="2"
-      className="min-h-[85vh] border-b border-white/10 bg-[#09090b] py-20 sm:py-28 flex items-center"
+      className="md:min-h-[85vh] border-b border-white/10 bg-[#09090b] py-14 sm:py-20 md:py-28 flex items-center"
     >
       <div className="mx-auto w-full max-w-[1380px] px-5 sm:px-8 lg:px-12">
         <div className="relative flex flex-wrap items-center justify-between gap-3 pb-8 border-b border-white/10">
@@ -128,7 +128,7 @@ export const IdentityTerminalSection: React.FC = () => {
                   <div className="text-[#ef4444] font-semibold">
                     {block.prompt} {block.cmd}
                   </div>
-                  <div className="space-y-1.5 pl-3 border-l border-[#dc2626]/45">
+                  <div className="space-y-1.5 pl-3 border-l border-[#dc2626]/45 break-words">
                     {block.lines.map((line) => (
                       <div key={line} className="text-zinc-200">
                         {line}
